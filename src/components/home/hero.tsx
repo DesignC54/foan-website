@@ -7,6 +7,8 @@ import { Carousel } from "@/components/ui/carousel";
 import { MaskIcon } from "@/components/ui/mask-icon";
 import { Tag } from "@/components/ui/tag";
 import { C54Logo } from "@/components/site/c54-logo";
+import { LeafVideos } from "./leaf-videos";
+import type { LeafVideos as LeafSources } from "@/lib/cms";
 
 // Figma: Home — Desktop › Hero (2109:9880) / Home — Mobile › Hero (2109:9382).
 
@@ -145,7 +147,7 @@ function C54Mark() {
   );
 }
 
-export function Hero() {
+export function Hero({ leafVideos }: { leafVideos: LeafSources }) {
   return (
     <section className="gap-section-gap pb-section nav:pt-[156px] relative flex flex-col pt-[84px] lg:gap-[60px]">
       {/* Animated wireframe terrain across the whole hero, kept faint so it
@@ -208,15 +210,21 @@ export function Hero() {
           ))}
         </div>
 
-        {/* eslint-disable-next-line @next/next/no-img-element -- logo artwork */}
-        <img
-          src="/images/home/hero-logo.svg"
-          alt="FOAN Group"
-          width={565.163}
-          height={290}
+        {/* Logo; the two leaves play clips set in Sanity (Homepage) */}
+        <div
           className="intro-zoom relative h-[159.5px] w-[310.84px] md:h-[230px] md:w-[448px] lg:h-[290px] lg:w-[565.163px]"
           style={{ "--d": "150ms" } as React.CSSProperties}
-        />
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo artwork */}
+          <img
+            src="/images/home/hero-logo.svg"
+            alt="FOAN Group"
+            width={565.163}
+            height={290}
+            className="size-full"
+          />
+          <LeafVideos sources={leafVideos} />
+        </div>
         <h1
           className="intro-up type-body-xl text-primary relative w-full text-center lg:w-[640px]"
           style={{ "--d": "380ms" } as React.CSSProperties}

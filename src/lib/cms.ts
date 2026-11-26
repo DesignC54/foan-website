@@ -217,3 +217,16 @@ export async function getLegalPages(): Promise<LegalPage[]> {
       : fallback;
   });
 }
+
+/* ---------------- Homepage ---------------- */
+
+export type LeafVideos = { lime?: string; yellow?: string };
+
+/** Clips that play inside the two leaves of the hero logo. */
+export async function getLeafVideos(): Promise<LeafVideos> {
+  if (!client) return {};
+  const doc = await client.fetch<{ lime: string | null; yellow: string | null } | null>(
+    `*[_id == "homepage"][0]{ "lime": leafVideoLime.asset->url, "yellow": leafVideoYellow.asset->url }`,
+  );
+  return { lime: doc?.lime ?? undefined, yellow: doc?.yellow ?? undefined };
+}
