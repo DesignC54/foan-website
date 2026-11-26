@@ -6,7 +6,7 @@ import Image from "next/image";
 // What plays inside the yellow "oa" of the hero logo, on a loop:
 //   video → house reel (the five companies, each on its brand card) → video …
 // While the video loads, the logo keeps its gradient "oa". With no video set
-// in Sanity (or if it fails to load), the reel loops on its own. Everything is cut to the letters with a CSS mask (an
+// in Sanity, or if the browser will not play it, the reel loops on its own. Everything is cut to the letters with a CSS mask (an
 // "oa"-only SVG whose viewBox is the letters' bounds), so it scales with the
 // logo at every breakpoint. With reduced motion, nothing renders and the
 // logo keeps its gradient "oa".
@@ -109,8 +109,29 @@ export function LogoVideo({ src }: { src?: string }) {
   const [motionOk, setMotionOk] = useState(false);
   const [phase, setPhase] = useState<"reel" | "video">(src ? "video" : "reel");
   const [card, setCard] = useState(0);
-  const [videoReady, setVideoReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  // Set when the browser refuses to play (e.g. iPhone Low Power Mode,
+  // Android data saver): from then on the reel loops on its own.
+  const [blocked, setBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Start the video ourselves. React sets the muted *property* but never
+  // writes the muted *attribute*, and mobile browsers (iOS Safari, Chrome
+  // on Android) only allow autoplay when the attribute is there. If playback
+  // is refused, or has not started within 5 s, show the house reel instead.
+  const tryPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.play().catch(() => {
+      setBlocked(true);
+      setCard(0);
+      setPhase("reel");
+    });
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -120,27 +141,33 @@ export function LogoVideo({ src }: { src?: string }) {
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  useEffect(() => {
+    if (!motionOk || !src) return;
+    tryPlay();
+    const t = setTimeout(() => {
+      if (!videoRef.current || videoRef.current.paused) setPhase("reel");
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [motionOk, src, tryPlay]);
+
   // Reel (after the video): step through the houses; after the last one,
-  // hand back to the video if it is ready, otherwise run the reel again.
+  // restart the video (it takes over once it is actually playing) and run
+  // the reel again meanwhile, in case it does not start.
   useEffect(() => {
     if (!motionOk || phase !== "reel") return;
     const t = setTimeout(() => {
       if (card < houses.length - 1) return setCard(card + 1);
-      if (src && videoReady) {
-        const v = videoRef.current;
-        if (v) {
-          v.currentTime = 0;
-          v.play().catch(() => {});
-        }
-        setPhase("video");
-      } else {
-        setCard(0);
+      if (src && !blocked && videoRef.current) {
+        videoRef.current.currentTime = 0;
+        tryPlay();
       }
+      setCard(0);
     }, CARD_MS);
     return () => clearTimeout(t);
-  }, [motionOk, phase, card, src, videoReady]);
+  }, [motionOk, phase, card, src, blocked, tryPlay]);
 
   const onEnded = useCallback(() => {
+    setPlaying(false);
     setCard(0);
     setPhase("reel");
   }, []);
@@ -169,16 +196,21 @@ export function LogoVideo({ src }: { src?: string }) {
         <video
           ref={videoRef}
           src={src}
-          autoPlay
           muted
           playsInline
           preload="auto"
           tabIndex={-1}
-          onCanPlay={() => setVideoReady(true)}
+          onPlaying={() => {
+            setPlaying(true);
+            setPhase("video");
+          }}
           onEnded={onEnded}
-          onError={onEnded}
+          onError={() => {
+            setBlocked(true);
+            onEnded();
+          }}
           className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${
-            videoReady ? "opacity-100" : "opacity-0"
+            phase === "video" && playing ? "opacity-100" : "opacity-0"
           }`}
         />
       )}
