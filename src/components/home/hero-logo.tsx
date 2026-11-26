@@ -1,3 +1,4 @@
+import { preload } from "react-dom";
 import { LogoVideo } from "./logo-video";
 
 // The big FOAN logo in the homepage hero, in one of two styles:
@@ -18,9 +19,11 @@ export type HeroLogoStyle = "original" | "animated";
 export function HeroLogo({
   style,
   video,
+  poster,
 }: {
   style: HeroLogoStyle;
   video?: string;
+  poster?: string;
 }) {
   if (style === "original") {
     return (
@@ -35,6 +38,10 @@ export function HeroLogo({
     );
   }
 
+  // Fetch the poster first thing (a <link rel="preload"> in the <head>),
+  // so the "oa" is filled the moment the logo appears.
+  if (video && poster) preload(poster, { as: "image", fetchPriority: "high" });
+
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- logo artwork */}
@@ -45,7 +52,7 @@ export function HeroLogo({
         height={290}
         className="size-full"
       />
-      <LogoVideo src={video} />
+      <LogoVideo src={video} poster={poster} />
     </>
   );
 }

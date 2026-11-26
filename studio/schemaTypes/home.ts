@@ -33,6 +33,14 @@ export const homepage = defineType({
       options: { accept: "video/mp4,video/webm" },
       hidden: ({ document }) => document?.heroLogoStyle === "original",
     }),
+    defineField({
+      name: "oaPoster",
+      title: "“oa” video poster",
+      description:
+        "The video’s first frame as an image. It fills the “oa” the instant the page opens, before the video starts, so there is no blank moment. Change it whenever the video changes.",
+      type: "image",
+      hidden: ({ document }) => document?.heroLogoStyle === "original",
+    }),
   ],
   preview: { prepare: () => ({ title: "Homepage" }) },
 });

@@ -21,7 +21,11 @@ export default async function HomePage() {
   const heroLogo = await getHeroLogo();
   return (
     <div className="flex flex-col gap-5 pb-5 lg:gap-[60px] lg:pb-[60px]">
-      <Hero logoStyle={heroLogo.style} logoVideo={heroLogo.video} />
+      <Hero
+        logoStyle={heroLogo.style}
+        logoVideo={heroLogo.video}
+        logoPoster={heroLogo.poster}
+      />
       <WhoWeAre />
       <WhereWeStand />
       <FiveHouses />

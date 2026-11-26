@@ -220,7 +220,11 @@ export async function getLegalPages(): Promise<LegalPage[]> {
 
 /* ---------------- Homepage ---------------- */
 
-export type HeroLogo = { style: "original" | "animated"; video?: string };
+export type HeroLogo = {
+  style: "original" | "animated";
+  video?: string;
+  poster?: string;
+};
 
 /** Hero logo style and the clip for the animated "oa" (Sanity: Homepage). */
 export async function getHeroLogo(): Promise<HeroLogo> {
@@ -228,11 +232,14 @@ export async function getHeroLogo(): Promise<HeroLogo> {
   const doc = await client.fetch<{
     style: string | null;
     video: string | null;
+    poster: string | null;
   } | null>(
-    `*[_id == "homepage"][0]{ "style": heroLogoStyle, "video": oaVideo.asset->url }`,
+    `*[_id == "homepage"][0]{ "style": heroLogoStyle, "video": oaVideo.asset->url, "poster": oaPoster.asset->url }`,
   );
   return {
     style: doc?.style === "original" ? "original" : "animated",
     video: doc?.video ?? undefined,
+    // Sized for the "oa" (≈300 px wide, ×2 for sharp screens).
+    poster: doc?.poster ? `${doc.poster}?w=800&fm=webp&q=80` : undefined,
   };
 }

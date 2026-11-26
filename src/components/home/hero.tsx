@@ -149,9 +149,11 @@ function C54Mark() {
 export function Hero({
   logoStyle,
   logoVideo,
+  logoPoster,
 }: {
   logoStyle: HeroLogoStyle;
   logoVideo?: string;
+  logoPoster?: string;
 }) {
   return (
     <section className="gap-section-gap pb-section nav:pt-[156px] relative flex flex-col pt-[84px] lg:gap-[60px]">
@@ -220,7 +222,7 @@ export function Hero({
           className="intro-zoom relative h-[159.5px] w-[310.84px] md:h-[230px] md:w-[448px] lg:h-[290px] lg:w-[565.163px]"
           style={{ "--d": "150ms" } as React.CSSProperties}
         >
-          <HeroLogo style={logoStyle} video={logoVideo} />
+          <HeroLogo style={logoStyle} video={logoVideo} poster={logoPoster} />
         </div>
         <h1
           className="intro-up type-body-xl text-primary relative w-full text-center lg:w-[640px]"
@@ -235,7 +237,7 @@ export function Hero({
           style={{ "--d": "520ms" } as React.CSSProperties}
           className="intro-up group bg-inverse type-label-button text-inverse-text relative flex items-center gap-4 rounded-full py-2 pr-2 pl-6"
         >
-          Learn more
+          About us
           <span className="bg-highlight grid size-8 place-items-center rounded-full text-black">
             <MaskIcon
               src="/images/site/icon-arrow-right.svg"

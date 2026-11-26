@@ -15,6 +15,8 @@ const MASK = "/images/home/hero-logo-animated-mask.svg";
 const CARD_MS = 2600; // time each house holds the "oa"
 const SLIDE_MS = 700; // push transition between cards
 
+const attr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
 type House = {
   name: string;
   card: string; // background
@@ -105,27 +107,22 @@ const houses: House[] = [
   },
 ];
 
-export function LogoVideo({ src }: { src?: string }) {
-  const [motionOk, setMotionOk] = useState(false);
+export function LogoVideo({ src, poster }: { src?: string; poster?: string }) {
+  const [motionOk, setMotionOk] = useState(true);
   const [phase, setPhase] = useState<"reel" | "video">(src ? "video" : "reel");
   const [card, setCard] = useState(0);
-  const [playing, setPlaying] = useState(false);
   // Set when the browser refuses to play (e.g. iPhone Low Power Mode,
   // Android data saver): from then on the reel loops on its own.
   const [blocked, setBlocked] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const holderRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  // Start the video ourselves. React sets the muted *property* but never
-  // writes the muted *attribute*, and mobile browsers (iOS Safari, Chrome
-  // on Android) only allow autoplay when the attribute is there. If playback
-  // is refused, or has not started within 5 s, show the house reel instead.
+  // Restart the video from code (after the reel). If the browser refuses,
+  // stay on the reel.
   const tryPlay = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
     v.muted = true;
-    v.defaultMuted = true;
-    v.setAttribute("muted", "");
-    v.setAttribute("playsinline", "");
     v.play().catch(() => {
       setBlocked(true);
       setCard(0);
@@ -141,13 +138,40 @@ export function LogoVideo({ src }: { src?: string }) {
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // The <video> is written into the server HTML (see below), so it starts
+  // loading and playing before React loads. Here we just hook into it.
   useEffect(() => {
-    if (!motionOk || !src) return;
-    tryPlay();
+    const v = holderRef.current?.querySelector("video") ?? null;
+    videoRef.current = v;
+    if (!v) return;
+    if (!motionOk) {
+      v.pause();
+      return;
+    }
+    const onPlaying = () => setPhase("video");
+    const onEnded = () => {
+      setCard(0);
+      setPhase("reel");
+    };
+    const onError = () => {
+      setBlocked(true);
+      onEnded();
+    };
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("ended", onEnded);
+    v.addEventListener("error", onError);
+    if (v.paused) tryPlay(); // autoplay did not kick in on its own
+    // Not playing after 5 s (very slow network): show the reel meanwhile;
+    // the video takes over as soon as it plays.
     const t = setTimeout(() => {
-      if (!videoRef.current || videoRef.current.paused) setPhase("reel");
+      if (v.paused) setPhase("reel");
     }, 5000);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("ended", onEnded);
+      v.removeEventListener("error", onError);
+    };
   }, [motionOk, src, tryPlay]);
 
   // Reel (after the video): step through the houses; after the last one,
@@ -166,18 +190,19 @@ export function LogoVideo({ src }: { src?: string }) {
     return () => clearTimeout(t);
   }, [motionOk, phase, card, src, blocked, tryPlay]);
 
-  const onEnded = useCallback(() => {
-    setPlaying(false);
-    setCard(0);
-    setPhase("reel");
-  }, []);
-
-  if (!motionOk) return null;
+  // Raw HTML so the muted / playsinline / autoplay attributes are in the
+  // server response: mobile browsers only autoplay with the muted
+  // *attribute*, which React never writes. The poster (the first frame)
+  // fills the "oa" the moment the page paints. React leaves this alone.
+  const videoHtml = src
+    ? `<video src="${attr(src)}"${poster ? ` poster="${attr(poster)}"` : ""} autoplay muted playsinline preload="auto" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`
+    : "";
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute overflow-hidden"
+      // Reduced motion: hidden by CSS from the first paint, before JS runs.
+      className="pointer-events-none absolute overflow-hidden motion-reduce:hidden"
       style={{
         // "oa" bounds as % of the 565.163 × 290 logo artwork.
         left: "18.013%",
@@ -193,25 +218,10 @@ export function LogoVideo({ src }: { src?: string }) {
       }}
     >
       {src && (
-        <video
-          ref={videoRef}
-          src={src}
-          muted
-          playsInline
-          preload="auto"
-          tabIndex={-1}
-          onPlaying={() => {
-            setPlaying(true);
-            setPhase("video");
-          }}
-          onEnded={onEnded}
-          onError={() => {
-            setBlocked(true);
-            onEnded();
-          }}
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${
-            phase === "video" && playing ? "opacity-100" : "opacity-0"
-          }`}
+        <div
+          ref={holderRef}
+          className="absolute inset-0"
+          dangerouslySetInnerHTML={{ __html: videoHtml }}
         />
       )}
 
