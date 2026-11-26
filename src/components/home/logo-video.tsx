@@ -1,18 +1,116 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
-// A muted, looping clip inside the yellow "oa" of the hero logo. The video is
-// cut to the letters with a CSS mask (an "oa"-only SVG whose viewBox is the
-// letters' bounds), so it scales with the logo at every breakpoint. The logo
-// underneath keeps its gradient "oa"; it shows while the clip loads, when no
-// clip is set in Sanity, and when the visitor prefers reduced motion.
+// What plays inside the yellow "oa" of the hero logo, on a loop:
+//   house reel (the five companies, each on its brand card) → video → reel …
+// The reel also covers the wait while the video loads, so it is the first
+// thing visitors see. Everything is cut to the letters with a CSS mask (an
+// "oa"-only SVG whose viewBox is the letters' bounds), so it scales with the
+// logo at every breakpoint. With reduced motion, nothing renders and the
+// logo keeps its gradient "oa".
 
 const MASK = "/images/home/hero-oa.svg";
+const CARD_MS = 2600; // time each house holds the "oa"
+const SLIDE_MS = 700; // push transition between cards
+
+type House = {
+  name: string;
+  card: string; // background
+  logo: React.ReactNode;
+  /** Blend the logo onto its card: "screen" drops a black artwork box,
+   *  "multiply" drops a white one. */
+  blend?: "screen" | "multiply";
+};
+
+// Logos are centred and kept to the middle ~34% so the letter holes (at
+// ~27% and ~73% across) never cut them.
+const houses: House[] = [
+  {
+    name: "C54News",
+    card: "bg-c54-blue",
+    logo: (
+      <Image
+        src="/images/site/c54news-logo.png"
+        alt=""
+        width={1505}
+        height={1588}
+        sizes="120px"
+        className="h-[52%] w-auto"
+      />
+    ),
+  },
+  {
+    name: "F1 Digital",
+    card: "bg-neutral-950",
+    logo: (
+      <Image
+        src="/images/site/logo-f1-digital.webp"
+        alt=""
+        width={320}
+        height={133}
+        sizes="200px"
+        className="w-[34%]"
+      />
+    ),
+  },
+  {
+    name: "FOANL",
+    // Pale lime, not white, so the "oa" still reads against the white f and n.
+    card: "bg-lime-200",
+    blend: "multiply", // the artwork has a white box
+    logo: (
+      <Image
+        src="/images/site/logo-foanl.webp"
+        alt=""
+        width={320}
+        height={139}
+        sizes="200px"
+        className="w-[34%]"
+      />
+    ),
+  },
+  {
+    name: "AfrixxStreams",
+    card: "bg-black",
+    logo: (
+      <Image
+        src="/images/site/logo-afrixxstreams.webp"
+        alt=""
+        width={320}
+        height={110}
+        sizes="200px"
+        className="w-[34%]"
+      />
+    ),
+  },
+  {
+    name: "Future One Studios",
+    card: "bg-[linear-gradient(138.87deg,#3b0b8c_14.286%,#c026d3_85.714%)]",
+    // The artwork sits on a black square: screen-blend drops the black so
+    // the logo lands on the brand gradient. The logo is the middle half of
+    // the square, so a 68%-wide square gives a ~34%-wide logo.
+    blend: "screen",
+    logo: (
+      <Image
+        src="/images/site/logo-future-one-studios.webp"
+        alt=""
+        width={600}
+        height={600}
+        sizes="300px"
+        className="w-[68%] max-w-none"
+      />
+    ),
+  },
+];
 
 export function LogoVideo({ src }: { src?: string }) {
   const [motionOk, setMotionOk] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [phase, setPhase] = useState<"reel" | "video">("reel");
+  const [card, setCard] = useState(0);
+  const [videoReady, setVideoReady] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,22 +120,37 @@ export function LogoVideo({ src }: { src?: string }) {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  if (!src || !motionOk) return null;
+  // Reel: step through the houses; after the last one, hand over to the
+  // video if it is ready, otherwise run the reel again.
+  useEffect(() => {
+    if (!motionOk || phase !== "reel") return;
+    const t = setTimeout(() => {
+      if (card < houses.length - 1) return setCard(card + 1);
+      if (src && videoReady) {
+        const v = videoRef.current;
+        if (v) {
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        }
+        setPhase("video");
+      } else {
+        setCard(0);
+      }
+    }, CARD_MS);
+    return () => clearTimeout(t);
+  }, [motionOk, phase, card, src, videoReady]);
+
+  const onEnded = useCallback(() => {
+    setCard(0);
+    setPhase("reel");
+  }, []);
+
+  if (!motionOk) return null;
 
   return (
-    <video
-      src={src}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="auto"
+    <div
       aria-hidden
-      tabIndex={-1}
-      onCanPlay={() => setReady(true)}
-      className={`pointer-events-none absolute object-cover transition-opacity duration-700 ${
-        ready ? "opacity-100" : "opacity-0"
-      }`}
+      className="pointer-events-none absolute overflow-hidden"
       style={{
         // "oa" bounds as % of the 565.163 × 290 logo artwork.
         left: "18.013%",
@@ -51,6 +164,68 @@ export function LogoVideo({ src }: { src?: string }) {
         maskRepeat: "no-repeat",
         WebkitMaskRepeat: "no-repeat",
       }}
-    />
+    >
+      {src && (
+        <video
+          ref={videoRef}
+          src={src}
+          muted
+          playsInline
+          preload="auto"
+          tabIndex={-1}
+          onCanPlay={() => setVideoReady(true)}
+          onEnded={onEnded}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
+
+      {/* House reel: cards push in from the right, the logo settles from a
+          slight zoom. Hidden (faded) while the video plays. */}
+      <div
+        className={`absolute inset-0 transition-opacity duration-500 ${
+          phase === "reel" ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {houses.map((h, i) => {
+          // Positions loop: the showing card is 0, the one just shown is -1
+          // (left), every other card waits on the right (+1).
+          const n = houses.length;
+          const rel = (i - card + n) % n;
+          const offset = rel === 0 ? 0 : rel === n - 1 ? -1 : 1;
+          return (
+            <div
+              key={h.name}
+              className={`absolute inset-0 ${h.card}`}
+              style={{
+                transform: `translateX(${offset * 100}%)`,
+                // Only the card leaving and the card arriving animate; the
+                // rest jump back to the right unseen.
+                transition:
+                  offset === 0 || offset === -1
+                    ? `transform ${SLIDE_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`
+                    : "none",
+              }}
+            >
+              {/* Only the logo zooms, so the card never spills into view. */}
+              <div
+                className={`grid size-full place-items-center ${
+                  h.blend === "screen"
+                    ? "mix-blend-screen"
+                    : h.blend === "multiply"
+                      ? "mix-blend-multiply"
+                      : ""
+                }`}
+                style={{
+                  transform: offset === 0 ? "scale(1)" : "scale(1.12)",
+                  transition: `transform ${CARD_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                }}
+              >
+                {h.logo}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
