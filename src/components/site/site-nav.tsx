@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { houses, impactLinks, navItems, type NavItem } from "@/lib/site";
 import { SmartLink } from "@/components/ui/smart-link";
 import { HouseTile } from "./house-tile";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemeToggle, THEME_SWITCH_ENABLED } from "./theme-toggle";
 
 // Figma: Site / Nav (2163:165), Nav / Dropdown (2343:5058), Nav / Mobile menu (2342:4998).
 
@@ -445,12 +445,16 @@ export function SiteNav() {
           </nav>
 
           <div className="flex flex-1 items-center justify-end gap-3">
-            <div className="nav:block hidden">
-              <ThemeToggle device="desktop" />
-            </div>
-            <div className="nav:hidden">
-              <ThemeToggle device="mobile" />
-            </div>
+            {THEME_SWITCH_ENABLED && (
+              <>
+                <div className="nav:block hidden">
+                  <ThemeToggle device="desktop" />
+                </div>
+                <div className="nav:hidden">
+                  <ThemeToggle device="mobile" />
+                </div>
+              </>
+            )}
             <Link
               href="/about/"
               className="group bg-accent type-label-button text-on-accent nav:flex hidden items-center gap-4 rounded-full py-2 pr-2 pl-6 whitespace-nowrap"

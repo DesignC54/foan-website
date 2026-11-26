@@ -6,6 +6,11 @@
 
 export const THEME_KEY = "foan-theme";
 
+/** Light/dark switch in the nav. Off for now (2026-11-26): the button is
+ *  hidden and everyone sees the dark site, even if they saved "light"
+ *  before. Set to true to bring the button (and saved choices) back. */
+export const THEME_SWITCH_ENABLED = false;
+
 export function ThemeToggle({ device }: { device: "desktop" | "mobile" }) {
   function toggle() {
     const root = document.documentElement;
@@ -45,6 +50,7 @@ export function ThemeToggle({ device }: { device: "desktop" | "mobile" }) {
 
 /** Inline script for <head>: applies the saved theme before the first paint. */
 export function ThemeScript() {
+  if (!THEME_SWITCH_ENABLED) return null;
   const code = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
   return <script dangerouslySetInnerHTML={{ __html: code }} />;
 }
