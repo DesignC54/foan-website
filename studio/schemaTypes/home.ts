@@ -18,8 +18,6 @@ export const homepage = defineType({
   icon: HomeIcon,
   fields: [
     logoVideo("oaVideo", "“oa” video", "yellow “oa” letters"),
-    logoVideo("leafVideoLime", "Lime leaf video", "lime (left) leaf"),
-    logoVideo("leafVideoYellow", "Yellow leaf video", "yellow (right) leaf"),
   ],
   preview: { prepare: () => ({ title: "Homepage" }) },
 });

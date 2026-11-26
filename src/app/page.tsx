@@ -6,7 +6,7 @@ import { FiveHouses } from "@/components/home/five-houses";
 import { StreamAfrixx } from "@/components/home/stream-afrixx";
 import { WhitePanel } from "@/components/home/white-panel";
 import { Standard } from "@/components/home/standard";
-import { getLeafVideos } from "@/lib/cms";
+import { getLogoVideo } from "@/lib/cms";
 
 // Figma: Home — Desktop (2109:9879) / Home — Mobile (2109:9381).
 // Sections sit 60px apart on desktop and 20px on mobile, as in the frames.
@@ -18,10 +18,10 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const leafVideos = await getLeafVideos();
+  const logoVideo = await getLogoVideo();
   return (
     <div className="flex flex-col gap-5 pb-5 lg:gap-[60px] lg:pb-[60px]">
-      <Hero leafVideos={leafVideos} />
+      <Hero logoVideo={logoVideo} />
       <WhoWeAre />
       <WhereWeStand />
       <FiveHouses />
