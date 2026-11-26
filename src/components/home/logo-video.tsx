@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 // What plays inside the yellow "oa" of the hero logo, on a loop:
-//   house reel (the five companies, each on its brand card) → video → reel …
-// The reel also covers the wait while the video loads, so it is the first
-// thing visitors see. Everything is cut to the letters with a CSS mask (an
+//   video → house reel (the five companies, each on its brand card) → video …
+// While the video loads, the logo keeps its gradient "oa". With no video set
+// in Sanity (or if it fails to load), the reel loops on its own. Everything is cut to the letters with a CSS mask (an
 // "oa"-only SVG whose viewBox is the letters' bounds), so it scales with the
 // logo at every breakpoint. With reduced motion, nothing renders and the
 // logo keeps its gradient "oa".
@@ -107,7 +107,7 @@ const houses: House[] = [
 
 export function LogoVideo({ src }: { src?: string }) {
   const [motionOk, setMotionOk] = useState(false);
-  const [phase, setPhase] = useState<"reel" | "video">("reel");
+  const [phase, setPhase] = useState<"reel" | "video">(src ? "video" : "reel");
   const [card, setCard] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -120,8 +120,8 @@ export function LogoVideo({ src }: { src?: string }) {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Reel: step through the houses; after the last one, hand over to the
-  // video if it is ready, otherwise run the reel again.
+  // Reel (after the video): step through the houses; after the last one,
+  // hand back to the video if it is ready, otherwise run the reel again.
   useEffect(() => {
     if (!motionOk || phase !== "reel") return;
     const t = setTimeout(() => {
@@ -169,13 +169,17 @@ export function LogoVideo({ src }: { src?: string }) {
         <video
           ref={videoRef}
           src={src}
+          autoPlay
           muted
           playsInline
           preload="auto"
           tabIndex={-1}
           onCanPlay={() => setVideoReady(true)}
           onEnded={onEnded}
-          className="absolute inset-0 size-full object-cover"
+          onError={onEnded}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${
+            videoReady ? "opacity-100" : "opacity-0"
+          }`}
         />
       )}
 
