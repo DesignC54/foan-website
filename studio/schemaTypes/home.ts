@@ -1,11 +1,11 @@
 import { defineField, defineType } from "sanity";
 import { HomeIcon } from "@sanity/icons/Home";
 
-const leafVideo = (name: string, title: string, leaf: string) =>
+const logoVideo = (name: string, title: string, shape: string) =>
   defineField({
     name,
     title,
-    description: `Plays inside the ${leaf} leaf of the FOAN logo, muted and on loop. Use a short MP4 (5–15 s, under 4 MB, 720p is plenty). Leave empty to show the plain ${leaf} leaf.`,
+    description: `Plays inside the ${shape} of the FOAN logo in the homepage hero, muted and on loop. Use a short MP4 (5–15 s, under 4 MB, 720p is plenty). Leave empty to show the plain colour.`,
     type: "file",
     options: { accept: "video/mp4,video/webm" },
   });
@@ -17,8 +17,9 @@ export const homepage = defineType({
   type: "document",
   icon: HomeIcon,
   fields: [
-    leafVideo("leafVideoLime", "Lime leaf video", "lime (left)"),
-    leafVideo("leafVideoYellow", "Yellow leaf video", "yellow (right)"),
+    logoVideo("oaVideo", "“oa” video", "yellow “oa” letters"),
+    logoVideo("leafVideoLime", "Lime leaf video", "lime (left) leaf"),
+    logoVideo("leafVideoYellow", "Yellow leaf video", "yellow (right) leaf"),
   ],
   preview: { prepare: () => ({ title: "Homepage" }) },
 });

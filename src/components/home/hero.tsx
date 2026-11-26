@@ -210,7 +210,7 @@ export function Hero({ leafVideos }: { leafVideos: LeafSources }) {
           ))}
         </div>
 
-        {/* Logo; the two leaves play clips set in Sanity (Homepage) */}
+        {/* Logo; the "oa" and the two leaves play clips set in Sanity (Homepage) */}
         <div
           className="intro-zoom relative h-[159.5px] w-[310.84px] md:h-[230px] md:w-[448px] lg:h-[290px] lg:w-[565.163px]"
           style={{ "--d": "150ms" } as React.CSSProperties}

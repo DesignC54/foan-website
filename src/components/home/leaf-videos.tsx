@@ -3,14 +3,19 @@
 import { useEffect, useState } from "react";
 import type { LeafVideos as Sources } from "@/lib/cms";
 
-// The two leaves above the "n" of the hero logo, each playing a muted clip.
-// Each video is cut to its leaf with a CSS mask (a leaf-only SVG whose
-// viewBox is the leaf's bounds), so it scales with the logo at every
-// breakpoint. The logo underneath keeps its lime and yellow leaves; they
+// The yellow "oa" and the two leaves above the "n" of the hero logo, each
+// playing a muted clip. Each video is cut to its shape with a CSS mask (a
+// shape-only SVG whose viewBox is the shape's bounds), so it scales with the
+// logo at every breakpoint. The logo underneath keeps its solid colours; they
 // show while a clip loads, when none is set in Sanity, and when the visitor
 // prefers reduced motion.
 
 const leaves = [
+  {
+    key: "oa",
+    mask: "/images/home/hero-oa.svg",
+    box: { left: "18.013%", top: "44.724%", width: "53.259%", height: "55.517%" },
+  },
   {
     key: "lime",
     mask: "/images/home/hero-leaf-lime.svg",

@@ -220,13 +220,17 @@ export async function getLegalPages(): Promise<LegalPage[]> {
 
 /* ---------------- Homepage ---------------- */
 
-export type LeafVideos = { lime?: string; yellow?: string };
+export type LeafVideos = { oa?: string; lime?: string; yellow?: string };
 
-/** Clips that play inside the two leaves of the hero logo. */
+/** Clips that play inside the "oa" and the two leaves of the hero logo. */
 export async function getLeafVideos(): Promise<LeafVideos> {
   if (!client) return {};
-  const doc = await client.fetch<{ lime: string | null; yellow: string | null } | null>(
-    `*[_id == "homepage"][0]{ "lime": leafVideoLime.asset->url, "yellow": leafVideoYellow.asset->url }`,
+  const doc = await client.fetch<{ oa: string | null; lime: string | null; yellow: string | null } | null>(
+    `*[_id == "homepage"][0]{ "oa": oaVideo.asset->url, "lime": leafVideoLime.asset->url, "yellow": leafVideoYellow.asset->url }`,
   );
-  return { lime: doc?.lime ?? undefined, yellow: doc?.yellow ?? undefined };
+  return {
+    oa: doc?.oa ?? undefined,
+    lime: doc?.lime ?? undefined,
+    yellow: doc?.yellow ?? undefined,
+  };
 }
