@@ -7,7 +7,7 @@ import { Carousel } from "@/components/ui/carousel";
 import { MaskIcon } from "@/components/ui/mask-icon";
 import { Tag } from "@/components/ui/tag";
 import { C54Logo } from "@/components/site/c54-logo";
-import { LogoVideo } from "./logo-video";
+import { HeroLogo, type HeroLogoStyle } from "./hero-logo";
 
 // Figma: Home — Desktop › Hero (2109:9880) / Home — Mobile › Hero (2109:9382).
 
@@ -146,7 +146,13 @@ function C54Mark() {
   );
 }
 
-export function Hero({ logoVideo }: { logoVideo?: string }) {
+export function Hero({
+  logoStyle,
+  logoVideo,
+}: {
+  logoStyle: HeroLogoStyle;
+  logoVideo?: string;
+}) {
   return (
     <section className="gap-section-gap pb-section nav:pt-[156px] relative flex flex-col pt-[84px] lg:gap-[60px]">
       {/* Animated wireframe terrain across the whole hero, kept faint so it
@@ -209,20 +215,12 @@ export function Hero({ logoVideo }: { logoVideo?: string }) {
           ))}
         </div>
 
-        {/* Logo; the "oa" plays a clip set in Sanity (Homepage) */}
+        {/* Logo: original or animated, picked in Sanity (Homepage › Hero logo) */}
         <div
           className="intro-zoom relative h-[159.5px] w-[310.84px] md:h-[230px] md:w-[448px] lg:h-[290px] lg:w-[565.163px]"
           style={{ "--d": "150ms" } as React.CSSProperties}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo artwork */}
-          <img
-            src="/images/home/hero-logo.svg"
-            alt="FOAN Group"
-            width={565.163}
-            height={290}
-            className="size-full"
-          />
-          <LogoVideo src={logoVideo} />
+          <HeroLogo style={logoStyle} video={logoVideo} />
         </div>
         <h1
           className="intro-up type-body-xl text-primary relative w-full text-center lg:w-[640px]"

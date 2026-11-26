@@ -11,7 +11,7 @@ import Image from "next/image";
 // logo at every breakpoint. With reduced motion, nothing renders and the
 // logo keeps its gradient "oa".
 
-const MASK = "/images/home/hero-oa.svg";
+const MASK = "/images/home/hero-logo-animated-mask.svg";
 const CARD_MS = 2600; // time each house holds the "oa"
 const SLIDE_MS = 700; // push transition between cards
 

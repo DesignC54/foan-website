@@ -1,15 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { HomeIcon } from "@sanity/icons/Home";
 
-const logoVideo = (name: string, title: string, shape: string) =>
-  defineField({
-    name,
-    title,
-    description: `Plays inside the ${shape} of the FOAN logo in the homepage hero, muted and on loop. Use a short MP4 (5–15 s, under 4 MB, 720p is plenty). Leave empty to show the plain colour.`,
-    type: "file",
-    options: { accept: "video/mp4,video/webm" },
-  });
-
 // Homepage hero → / (one document, opened from the sidebar)
 export const homepage = defineType({
   name: "homepage",
@@ -17,7 +8,31 @@ export const homepage = defineType({
   type: "document",
   icon: HomeIcon,
   fields: [
-    logoVideo("oaVideo", "“oa” video", "yellow “oa” letters"),
+    defineField({
+      name: "heroLogoStyle",
+      title: "Hero logo",
+      description:
+        "Animated: the “oa” plays the video below, then the five company logos. Original: the formal FOAN logo, no motion.",
+      type: "string",
+      options: {
+        list: [
+          { title: "Animated", value: "animated" },
+          { title: "Original", value: "original" },
+        ],
+        layout: "radio",
+        direction: "horizontal",
+      },
+      initialValue: "animated",
+    }),
+    defineField({
+      name: "oaVideo",
+      title: "“oa” video",
+      description:
+        "Plays inside the yellow “oa” of the animated logo, muted, before the company logos. MP4, about 800 × 430, up to ~60 s and ~6 MB. Leave empty to show only the company logos.",
+      type: "file",
+      options: { accept: "video/mp4,video/webm" },
+      hidden: ({ document }) => document?.heroLogoStyle === "original",
+    }),
   ],
   preview: { prepare: () => ({ title: "Homepage" }) },
 });
